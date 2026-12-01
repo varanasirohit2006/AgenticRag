@@ -25,14 +25,14 @@ settings = get_settings()
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=3000)
-    provider: Literal["api", "openrouter", "local"] = "api"
+    provider: Literal["api", "local"] = "api"
     thread_id: str | None = None
 
 
 class ResumeRequest(BaseModel):
     thread_id: str = Field(min_length=1)
     search_mode: Literal["hybrid", "hybrid_rrf"] = "hybrid"
-    provider: Literal["api", "openrouter", "local"] | None = None
+    provider: Literal["api", "local"] | None = None
 
 
 class EvalCaseItem(BaseModel):
@@ -42,7 +42,7 @@ class EvalCaseItem(BaseModel):
 
 class EvaluateRequest(BaseModel):
     search_mode: Literal["hybrid", "hybrid_rrf", "both"] = "both"
-    provider: Literal["api", "openrouter", "local"] = "api"
+    provider: Literal["api", "local"] = "api"
     cases: list[EvalCaseItem] | None = None
 
 
@@ -53,7 +53,6 @@ def health():
         "service": settings.app_name,
         "ollama_model": settings.ollama_model,
         "groq_model": settings.groq_model,
-        "openrouter_model": settings.openrouter_model,
     }
 
 
@@ -117,7 +116,7 @@ def chat_resume(payload: ResumeRequest):
 @router.post("/ingest")
 async def ingest(
     file: UploadFile = File(...),
-    provider: Literal["api", "openrouter", "local"] = Form("api"),
+    provider: Literal["api", "local"] = Form("api"),
     x_admin_key: str = Header(default=""),
 ):
     if x_admin_key != settings.admin_api_key:

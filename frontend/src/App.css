@@ -114,10 +114,6 @@ body {
   gap: 8px;
 }
 
-.provider-toggle-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
-
 .toggle-btn {
   border: 1px solid #303b4b;
   background: #151c26;

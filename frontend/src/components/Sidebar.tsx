@@ -52,24 +52,14 @@ export function Sidebar({
 
         <div className="provider-box">
           <label className="provider-label">Model Mode</label>
-          <div className="provider-toggle provider-toggle-3">
+          <div className="provider-toggle">
             <button
               type="button"
               disabled={isProviderLocked}
               className={provider === "api" ? "toggle-btn active" : "toggle-btn"}
               onClick={() => onChangeProvider("api")}
             >
-              Groq
-            </button>
-            <button
-              type="button"
-              disabled={isProviderLocked}
-              className={
-                provider === "openrouter" ? "toggle-btn active" : "toggle-btn"
-              }
-              onClick={() => onChangeProvider("openrouter")}
-            >
-              OpenRouter
+              API (Groq)
             </button>
             <button
               type="button"
@@ -77,17 +67,15 @@ export function Sidebar({
               className={provider === "local" ? "toggle-btn active" : "toggle-btn"}
               onClick={() => onChangeProvider("local")}
             >
-              Ollama
+              Local (Ollama)
             </button>
           </div>
           <small className="provider-hint">
             {isProviderLocked
-              ? `Locked to ${provider} for current choice`
+              ? `Locked to ${provider === "local" ? "Local Ollama" : "Groq API"} for current choice`
               : provider === "local"
                 ? "Using local Ollama: qwen3-vl:2b-instruct"
-                : provider === "openrouter"
-                  ? "Using OpenRouter free model (openrouter/free)"
-                  : "Using Groq Cloud API"}
+                : "Using Groq Cloud API"}
           </small>
         </div>
 

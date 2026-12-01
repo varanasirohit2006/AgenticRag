@@ -1,33 +1,21 @@
 from typing import Literal
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
-from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
 from app.core.config import get_settings
 
 settings = get_settings()
 
-ProviderMode = Literal["api", "openrouter", "local"]
+ProviderMode = Literal["api", "local"]
 
 
 def get_llm(provider: str = "api", vision: bool = False):
-    """Return Groq, OpenRouter (free), or local Ollama qwen3-vl:2b-instruct chat model."""
+    """Return either Groq (API) or Ollama qwen3-vl:2b-instruct (Local) chat model."""
     if provider == "local":
         return ChatOllama(
             model=settings.ollama_model,
             base_url=settings.ollama_base_url,
             temperature=0,
-        )
-
-    if provider == "openrouter":
-        if not settings.openrouter_api_key:
-            raise RuntimeError("OPENROUTER_API_KEY is missing")
-        return ChatOpenAI(
-            model=settings.openrouter_model,
-            api_key=settings.openrouter_api_key,
-            base_url="https://openrouter.ai/api/v1",
-            temperature=0,
-            max_retries=4,
         )
 
     if not settings.groq_api_key:

@@ -1,4 +1,4 @@
-export type ProviderMode = "api" | "openrouter" | "local";
+export type ProviderMode = "api" | "local";
 export type SearchMode = "hybrid" | "hybrid_rrf";
 
 export interface Citation {

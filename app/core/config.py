@@ -11,8 +11,6 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "llama-3.1-8b-instant"
     groq_vision_model: str = "meta-llama/llama-4-scout-17b-16e-instruct"
-    openrouter_api_key: str = ""
-    openrouter_model: str = "openrouter/free"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3-vl:2b-instruct"
     tavily_api_key: str = ""

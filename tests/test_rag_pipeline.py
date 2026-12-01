@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from langchain_core.documents import Document
 
 from app.main import app
-from app.rag import llm_factory, vectorstore, workflow
+from app.rag import vectorstore, workflow
 from app.services import audit, evaluation, ingestion
 
 
@@ -413,20 +413,3 @@ def test_metrics_and_evaluation_endpoints(monkeypatch, tmp_path):
     get_res = client.get("/api/metrics")
     assert get_res.status_code == 200
     assert get_res.json()["eval_results"] is not None
-
-
-def test_openrouter_llm_factory(monkeypatch):
-    monkeypatch.setattr(llm_factory.settings, "openrouter_api_key", "sk-or-test")
-    monkeypatch.setattr(llm_factory.settings, "openrouter_model", "openrouter/free")
-
-    captured = {}
-
-    class FakeChatOpenAI:
-        def __init__(self, **kwargs):
-            captured.update(kwargs)
-
-    monkeypatch.setattr(llm_factory, "ChatOpenAI", FakeChatOpenAI)
-    llm_factory.get_llm(provider="openrouter")
-    assert captured["model"] == "openrouter/free"
-    assert captured["base_url"] == "https://openrouter.ai/api/v1"
-    assert captured["api_key"] == "sk-or-test"

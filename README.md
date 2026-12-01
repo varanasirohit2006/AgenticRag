@@ -43,7 +43,7 @@ Question + Model Mode (Groq API / Local Ollama qwen3-vl:2b-instruct)
 | Layer | Technology | Purpose |
 |---|---|---|
 | Agent Workflow | LangGraph (`MemorySaver` + `interrupt`) | Routing, KB probe, human search-mode choice, web fallback |
-| Cloud LLM | Groq (`llama-3.1-8b-instant`) / OpenRouter (`openrouter/free`) | Fast API & free-model routing, grading, and generation |
+| Cloud LLM | Groq (`llama-3.1-8b-instant`) | Fast API routing, grading, query variations, and generation |
 | Local LLM | Ollama (`qwen3-vl:2b-instruct`) | Local text + multimodal vision reasoning |
 | PDF Parsing & OCR | `unstructured` + Poppler + Tesseract OCR | PDF-only chunking by title, HTML tables, and photo OCR |
 | Embeddings | HuggingFace `all-MiniLM-L6-v2` | Local 384-dimensional embeddings |
@@ -105,8 +105,6 @@ Copy `.env.example` to `.env` and fill in your API keys:
 ```env
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=llama-3.1-8b-instant
-OPENROUTER_API_KEY=your_openrouter_api_key_here
-OPENROUTER_MODEL=openrouter/free
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3-vl:2b-instruct
 TAVILY_API_KEY=your_tavily_api_key_here
@@ -168,7 +166,7 @@ Evaluated on **6 high-difficulty stress-test questions** from a 14-page networki
 
 ## API Endpoints
 
-- `GET /api/health` — Service health and active Groq / OpenRouter / Ollama models
+- `GET /api/health` — Service health and active Groq / Ollama models
 - `POST /api/chat` — Runs routing + KB probe; returns either a completed answer or an `interrupted` search-mode prompt with `thread_id`
 - `POST /api/chat/resume` — Resumes an interrupted turn with `hybrid` or `hybrid_rrf`
 - `POST /api/ingest` — Admin-protected (`X-Admin-Key`) `.pdf` upload with Tesseract OCR + Pinecone/BM25 indexing
