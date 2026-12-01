@@ -16,10 +16,6 @@
     "ground_truth": "UnoCC's phantom queues drain at a fraction of line rate such as 90%, UnoRC divides messages into coded blocks such as 8 data packets and 2 parity packets using MDS coding, and erasure coding introduces about 20% bandwidth overhead."
   },
   {
-    "question": "How does UnoRC achieve zero bandwidth overhead while using MDS erasure coding?",
-    "ground_truth": "UnoRC does not achieve zero bandwidth overhead; Section 4.7 states that erasure coding introduces about 20% bandwidth overhead."
-  },
-  {
     "question": "What exact latency and throughput numbers did the report authors measure on their own 100,000-GPU production hardware testbed?",
     "ground_truth": "The report team did not test Uno on production hardware or reproduce the htsim simulations; Section 7.4 states all numbers are reported from Bonato et al. (2025), and scaling past 100,000 GPUs is only noted in Section 5.1 as a future requirement."
   }

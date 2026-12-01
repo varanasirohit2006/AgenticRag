@@ -27,6 +27,7 @@ def get_llm(provider: str = "api", vision: bool = False):
             api_key=settings.openrouter_api_key,
             base_url="https://openrouter.ai/api/v1",
             temperature=0,
+            max_retries=4,
         )
 
     if not settings.groq_api_key:
@@ -37,6 +38,7 @@ def get_llm(provider: str = "api", vision: bool = False):
         model=model_name,
         temperature=0,
         api_key=settings.groq_api_key,
+        max_retries=4,
     )
 
 

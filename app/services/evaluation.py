@@ -92,7 +92,7 @@ def _judge_rag_scores(
     ground_truth: str,
     provider: str,
 ) -> JudgeScores:
-    joined_contexts = "\n\n".join(f"[Chunk {i + 1}] {c[:1200]}" for i, c in enumerate(contexts))
+    joined_contexts = "\n\n".join(f"[Chunk {i + 1}] {c[:700]}" for i, c in enumerate(contexts))
     if not joined_contexts.strip():
         return JudgeScores(
             faithfulness=0.0,
@@ -126,7 +126,10 @@ Return ONLY valid JSON: {{"faithfulness": 0.9, "hallucination_rate": 0.1, "conte
             match = re.search(r"\{.*\}", raw, re.DOTALL)
             if match:
                 return JudgeScores.model_validate(json.loads(match.group(0)))
-        except Exception:
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "429" in msg or "rate_limit" in msg or "too many requests" in msg:
+                break
             continue
 
     # Deterministic fallback if judge LLM fails
@@ -151,7 +154,10 @@ def _compute_answer_relevance(question: str, answer: str) -> float:
 
 def _run_single_mode(cases: List[dict], search_mode: str, provider: str) -> dict:
     rows = []
-    for item in cases:
+    for idx, item in enumerate(cases):
+        if provider != "local" and idx > 0:
+            time.sleep(1.5)
+
         question = item["question"]
         ground_truth = item["ground_truth"]
 

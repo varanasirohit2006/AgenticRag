@@ -89,22 +89,31 @@ def _is_casual_greeting(text: str) -> bool:
     return any(cleaned.startswith(prefix) and len(cleaned.split()) <= 5 for prefix in ("hi ", "hello ", "hey ", "good morning", "thanks"))
 
 
+def _is_rate_limit_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "429" in msg or "rate_limit" in msg or "too many requests" in msg
+
+
 def _structured_invoke(provider: str, schema_cls, prompt: str, fallback):
     try:
         structured = llm(provider).with_structured_output(schema_cls, method="json_mode")
         result = structured.invoke(prompt)
         if result is not None:
             return result
-    except Exception:
-        pass
+    except Exception as exc:
+        if _is_rate_limit_error(exc):
+            logger.warning("Rate limit hit (%s); using fallback without retry storm.", schema_cls.__name__)
+            return fallback
 
     try:
         structured = llm(provider).with_structured_output(schema_cls)
         result = structured.invoke(prompt)
         if result is not None:
             return result
-    except Exception:
-        pass
+    except Exception as exc:
+        if _is_rate_limit_error(exc):
+            logger.warning("Rate limit hit (%s); using fallback without retry storm.", schema_cls.__name__)
+            return fallback
 
     # Parse raw JSON response as a last resort before using fail-safe fallback
     try:
@@ -148,7 +157,7 @@ def route_after_router(state: AgentState) -> Literal["probe_kb", "direct_answer"
 
 def _grade_kb_docs(provider: str, question: str, docs) -> str:
     context = "\n\n".join(
-        f"Source: {d.metadata.get('source', 'unknown')}\n{d.page_content}"
+        f"Source: {d.metadata.get('source', 'unknown')}\n{d.page_content[:900]}"
         for d in docs
     )
     if not context.strip():
