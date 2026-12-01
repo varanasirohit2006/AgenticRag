@@ -4,7 +4,18 @@ A full-stack **Multimodal Agentic RAG application** built with **LangGraph, Fast
 
 ---
 
-## 1. Architecture & Workflow
+## Key Features
+
+- **Multimodal PDF Ingestion (Photo OCR + Tables + Text)**: Uploads `.pdf` documents using `unstructured` (`hi_res` + Poppler + **Tesseract OCR**) with a `pypdf`/`pdf2image` fallback, extracting text, HTML tables, image OCR text, and PDF page numbers.
+- **Hybrid Search (`70/30`) + RRF Reranking**: Combines Pinecone dense vector search (`k=2`, HuggingFace `all-MiniLM-L6-v2` 384-dim) and `BM25Retriever` (`k=3`) via `EnsembleRetriever`, plus Multi-Query **Reciprocal Rank Fusion (`k=60`)** for higher-accuracy retrieval.
+- **Human-in-the-Loop LangGraph Interrupt**: Probes the private knowledge base first; when relevant documents are found, pauses via LangGraph `interrupt()` and lets the user choose **Hybrid Search (Fast)** or **Hybrid Search + RRF Reranking (Accurate)**.
+- **Dual LLM Mode (Cloud API or Local)**: Switch between **Groq Cloud API** and **Local Ollama (`qwen3-vl:2b-instruct`)** directly in the UI (locked per turn during an interrupt).
+- **Fail-Closed Grading & Tavily Web Fallback**: Grades retrieved evidence conservatively (`weak` on errors or low relevance) and falls back to **Tavily** live web search with query rewriting when private KB evidence is insufficient.
+- **React + TypeScript Frontend**: Clean 3-column interface featuring provider toggle, inline search-mode interrupt prompt, live LangGraph trace sidebar, page-numbered citations, and PDF upload modal.
+
+---
+
+## Architecture & Workflow
 
 ```text
 Question + Model Mode (Groq API / Local Ollama qwen3-vl:2b-instruct)
@@ -27,11 +38,11 @@ Question + Model Mode (Groq API / Local Ollama qwen3-vl:2b-instruct)
 
 ---
 
-## 2. Main Technology Stack
+## Tech Stack
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Agent workflow | LangGraph (`MemorySaver` + `interrupt`) | Routing, KB probe, human search-mode choice, web fallback |
+| Agent Workflow | LangGraph (`MemorySaver` + `interrupt`) | Routing, KB probe, human search-mode choice, web fallback |
 | Cloud LLM | Groq (`openai/gpt-oss-20b`) | Fast API routing, grading, query variations, and generation |
 | Local LLM | Ollama (`qwen3-vl:2b-instruct`) | Local text + multimodal vision reasoning |
 | PDF Parsing & OCR | `unstructured` + Poppler + Tesseract OCR | PDF-only chunking by title, HTML tables, and photo OCR |
@@ -39,15 +50,15 @@ Question + Model Mode (Groq API / Local Ollama qwen3-vl:2b-instruct)
 | Vector + Keyword DB | Pinecone + `BM25Retriever` (`EnsembleRetriever`) | 70/30 hybrid search + local multimodal payload store |
 | Reranking | Multi-Query + Reciprocal Rank Fusion (`k=60`) | Higher-accuracy retrieval when selected by user |
 | Web Search | Tavily | Live web fallback when private KB lacks sufficient evidence |
-| API & Audit | FastAPI + SQLite | REST endpoints (`/api/chat`, `/api/chat/resume`, `/api/ingest`) |
-| Frontend | React + TypeScript (Vite) | Chat UI, inline search-mode interrupt prompt, PDF upload, trace panel |
+| Backend & Audit | FastAPI + SQLite | REST API (`/api/chat`, `/api/chat/resume`, `/api/ingest`) |
+| Frontend | React + TypeScript (Vite) | Chat UI, inline interrupt prompt, PDF upload, trace panel |
 
 ---
 
-## 3. Project Structure
+## Project Structure
 
 ```text
-OmniDoc-Agentic-RAG/
+AgenticRag/
 ├── app/
 │   ├── api/routes.py          # Chat, interrupt resume, health, and PDF-only ingest APIs
 │   ├── core/config.py         # Environment settings
@@ -60,33 +71,36 @@ OmniDoc-Agentic-RAG/
 │   ├── services/ingestion.py  # PDF-only Unstructured + Tesseract OCR pipeline
 │   └── main.py                # FastAPI entrypoint (serves API + built React dist)
 ├── frontend/                  # Vite + React + TypeScript UI
-├── data/sample_kb/            # Sample IT policies
+├── data/sample_kb/            # Sample knowledge base documents
 ├── tests/                     # Automated pytest suite
 ├── Dockerfile                 # Multi-stage React build + Python + OCR dependencies
-├── ingest_sample_kb.py        # Sample KB loader
+├── ingest_sample_kb.py        # Optional sample KB loader
 ├── requirements.txt
 └── run.py                     # Starts Uvicorn on http://127.0.0.1:8080
 ```
 
 ---
 
-## 4. Setup & Running
+## Setup & Running
 
-### 1. Install Python & System Dependencies
-- Install Python packages:
-  ```bash
-  pip install -r requirements.txt
-  ```
-- Ensure **Poppler** and **Tesseract OCR** are installed (used for PDF photo OCR in both API and Local modes):
+### 1. Clone & Install Dependencies
+```bash
+git clone https://github.com/varanasirohit2006/AgenticRag.git
+cd AgenticRag
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
+
+- Install **Poppler** and **Tesseract OCR** (used for PDF photo OCR in both API and Local modes):
   - Windows: `winget install oschwartz10612.Poppler` and `winget install UB-Mannheim.TesseractOCR`
-  - Linux: `apt-get install poppler-utils tesseract-ocr libmagic-dev`
+  - Linux: `apt-get install poppler-utils tesseract-ocr libmagic1`
 - For **Local mode**, install Ollama and pull the model:
   ```bash
   ollama pull qwen3-vl:2b-instruct
   ```
 
 ### 2. Configure `.env`
-Copy `.env.example` to `.env` and fill in your keys:
+Copy `.env.example` to `.env` and fill in your API keys:
 
 ```env
 GROQ_API_KEY=your_groq_api_key_here
@@ -101,22 +115,34 @@ EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
 ADMIN_API_KEY=change-me-in-production
 ```
 
-### 3. (Optional) Load Sample Knowledge Base
+### 3. Run Locally
+1. Start the FastAPI backend (`http://127.0.0.1:8080`):
+   ```bash
+   python run.py
+   ```
+2. Start the React + TypeScript frontend (`http://localhost:5173`, proxying `/api` to `8080`):
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Or build once (`cd frontend && npm run build`) and open `http://127.0.0.1:8080` directly.
+
+### 4. Run Tests or Docker
 ```bash
-python ingest_sample_kb.py
+# Automated backend unit & integration tests
+python -m pytest -v tests/test_rag_pipeline.py
+
+# Production container (builds React UI + Python + Poppler + Tesseract)
+docker build -t omnidoc-agentic-rag .
+docker run -p 8080:8080 --env-file .env omnidoc-agentic-rag
 ```
 
-### 4. Run Backend & React Frontend
-Terminal 1 (FastAPI backend on port `8080`):
-```bash
-python run.py
-```
+---
 
-Terminal 2 (React + TypeScript dev server on port `5173`, proxying `/api` to `8080`):
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## API Endpoints
 
-Or build the frontend (`cd frontend && npm run build`) and access everything directly at `http://127.0.0.1:8080`.
+- `GET /api/health` — Service health and active Groq/Ollama models
+- `POST /api/chat` — Runs routing + KB probe; returns either a completed answer or an `interrupted` search-mode prompt with `thread_id`
+- `POST /api/chat/resume` — Resumes an interrupted turn with `hybrid` or `hybrid_rrf`
+- `POST /api/ingest` — Admin-protected (`X-Admin-Key`) `.pdf` upload with Tesseract OCR + Pinecone/BM25 indexing
