@@ -1,26 +1,26 @@
 [
   {
-    "question": "What is the round-trip time (RTT) difference between inter-DC and intra-DC traffic reported in the case study?",
-    "ground_truth": "A 10 ms inter-DC round trip equals 1,000 intra-DC round trips of 10 microseconds."
+    "question": "Why does mixing intra-DC and inter-DC flows cause unfairness in traditional congestion control, and how does UnoCC eliminate this 1000x feedback gap?",
+    "ground_truth": "A 10 ms inter-DC round trip equals 1,000 intra-DC round trips of 10 microseconds, so short-distance flows get congestion warnings almost instantly and slow down while long-distance flows keep sending at full speed. UnoCC fixes this by having both traffic types measure congestion over the same short ~10 microsecond intra-DC RTT epoch."
   },
   {
-    "question": "What happens during an ECMP hash collision as described in Figure 3?",
-    "ground_truth": "Two elephant flows hash to the same spine switch (Spine 2) and create a hotspot, while links on Spine 1 and Spine 3 stay idle."
+    "question": "According to Table 4, how much faster is Uno in tail FCT for intra-DC and inter-DC flows at 40% load compared to MPRDMA+BBR and Gemini?",
+    "ground_truth": "At 40% load in Table 4, Uno's tail FCT is 4.4x faster than MPRDMA+BBR and 5.3x faster than Gemini for intra-DC flows, and 1.7x faster than MPRDMA+BBR and 2.1x faster than Gemini for inter-DC flows."
   },
   {
-    "question": "How is Bandwidth-Delay Product (BDP) calculated, and what BDP does 400 Gbps with 10 ms RTT produce?",
-    "ground_truth": "BDP is calculated as Link bandwidth multiplied by RTT, and 400 Gbps with 10 ms RTT gives about 500 MB."
+    "question": "What problem does Figure 3 illustrate with ECMP hash collisions, and what maximum bisection bandwidth does ECMP achieve under competing large flows?",
+    "ground_truth": "Figure 3 shows two elephant flows hashing to the same spine switch (Spine 2) and creating a hotspot while Spine 1 and Spine 3 links stay idle. Under competing large flows, ECMP achieves only about 60% of maximum bisection bandwidth."
   },
   {
-    "question": "What mechanisms does the Uno protocol combine for unified intra- and inter-datacenter communication?",
-    "ground_truth": "Uno combines ECN, AIMD, Quick Adapt, phantom queues, adaptive sub-flow routing/load balancing, and erasure coding."
-  },
-  {
-    "question": "What are the main limitations and bandwidth overhead of Uno mentioned in Section 4.7?",
-    "ground_truth": "Erasure coding introduces about 20% bandwidth overhead, phantom queues add some latency, evaluation was mostly based on htsim simulation, and MPRDMA+BBR can slightly outperform Uno with a small RTT gap."
+    "question": "What drain rate does UnoCC's phantom queue use, what MDS coding block example does UnoRC use, and what bandwidth overhead does that coding introduce?",
+    "ground_truth": "UnoCC's phantom queues drain at a fraction of line rate such as 90%, UnoRC divides messages into coded blocks such as 8 data packets and 2 parity packets using MDS coding, and erasure coding introduces about 20% bandwidth overhead."
   },
   {
     "question": "How does UnoRC achieve zero bandwidth overhead while using MDS erasure coding?",
     "ground_truth": "UnoRC does not achieve zero bandwidth overhead; Section 4.7 states that erasure coding introduces about 20% bandwidth overhead."
+  },
+  {
+    "question": "What exact latency and throughput numbers did the report authors measure on their own 100,000-GPU production hardware testbed?",
+    "ground_truth": "The report team did not test Uno on production hardware or reproduce the htsim simulations; Section 7.4 states all numbers are reported from Bonato et al. (2025), and scaling past 100,000 GPUs is only noted in Section 5.1 as a future requirement."
   }
 ]
