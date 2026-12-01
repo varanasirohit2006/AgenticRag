@@ -5,6 +5,7 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
+
 def init_db() -> None:
     con = sqlite3.connect(settings.audit_db_path)
     con.execute(
@@ -19,6 +20,7 @@ def init_db() -> None:
     con.commit()
     con.close()
 
+
 def write_audit(question: str, source_used: str, trace: list[str]) -> None:
     con = sqlite3.connect(settings.audit_db_path)
     con.execute(
@@ -27,3 +29,15 @@ def write_audit(question: str, source_used: str, trace: list[str]) -> None:
     )
     con.commit()
     con.close()
+
+
+def get_audit_summary() -> dict:
+    init_db()
+    con = sqlite3.connect(settings.audit_db_path)
+    rows = con.execute(
+        "SELECT source_used, COUNT(*) FROM query_audit GROUP BY source_used"
+    ).fetchall()
+    total = sum(count for _src, count in rows)
+    by_source = {src: count for src, count in rows}
+    con.close()
+    return {"total_queries": total, "by_source": by_source}

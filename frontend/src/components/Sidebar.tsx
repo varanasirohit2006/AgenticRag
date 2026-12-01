@@ -1,15 +1,21 @@
 import { ProviderMode } from "../types";
 
+export type ActivePage = "chat" | "metrics";
+
 interface SidebarProps {
+  activePage: ActivePage;
   provider: ProviderMode;
   isProviderLocked: boolean;
+  onChangePage: (page: ActivePage) => void;
   onChangeProvider: (mode: ProviderMode) => void;
   onOpenUpload: () => void;
 }
 
 export function Sidebar({
+  activePage,
   provider,
   isProviderLocked,
+  onChangePage,
   onChangeProvider,
   onOpenUpload,
 }: SidebarProps) {
@@ -26,6 +32,23 @@ export function Sidebar({
           Multimodal PDF knowledge (Tesseract Photo OCR, tables &amp; text)
           first. Live Tavily web search when KB evidence is weak.
         </p>
+
+        <div className="nav-tabs">
+          <button
+            type="button"
+            className={activePage === "chat" ? "nav-btn active" : "nav-btn"}
+            onClick={() => onChangePage("chat")}
+          >
+            Chat Assistant
+          </button>
+          <button
+            type="button"
+            className={activePage === "metrics" ? "nav-btn active" : "nav-btn"}
+            onClick={() => onChangePage("metrics")}
+          >
+            Evaluation Metrics
+          </button>
+        </div>
 
         <div className="provider-box">
           <label className="provider-label">Model Mode</label>

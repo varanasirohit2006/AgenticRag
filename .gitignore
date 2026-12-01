@@ -223,5 +223,6 @@ frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
 data/multimodal_store.json
+data/eval_results.json
 uploads/*.pdf
 !uploads/novacore_company_information.pdf

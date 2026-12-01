@@ -10,7 +10,7 @@ from langchain_core.documents import Document
 
 from app.main import app
 from app.rag import vectorstore, workflow
-from app.services import audit, ingestion
+from app.services import audit, evaluation, ingestion
 
 
 def test_reciprocal_rank_fusion():
@@ -349,3 +349,63 @@ def test_ingest_rejects_non_pdf_and_preserves_existing_file_on_failure(monkeypat
     assert res_empty.status_code == 422
     assert existing.read_bytes() == b"%PDF-1.4 valid original"
     assert not any(p.name.startswith(".tmp_") for p in tmp_path.iterdir())
+
+
+def test_metrics_and_evaluation_endpoints(monkeypatch, tmp_path):
+    db_path = tmp_path / "audit.db"
+    dataset_path = tmp_path / "eval_dataset.json"
+    results_path = tmp_path / "eval_results.json"
+
+    monkeypatch.setattr(audit.settings, "audit_db_path", str(db_path))
+    monkeypatch.setattr(evaluation.settings, "eval_dataset_path", str(dataset_path))
+    monkeypatch.setattr(evaluation.settings, "eval_results_path", str(results_path))
+    audit.init_db()
+    audit.write_audit("Hello", "direct", ["Router -> DIRECT"])
+
+    client = TestClient(app)
+
+    # Save custom dataset
+    save_res = client.post(
+        "/api/metrics/dataset",
+        json=[{"question": "Where is NovaCore HQ?", "ground_truth": "Bengaluru, India"}],
+    )
+    assert save_res.status_code == 200
+    assert len(save_res.json()["dataset"]) == 1
+
+    # Mock ask, resume_ask, judge LLM, and embeddings for evaluation run
+    monkeypatch.setattr(
+        evaluation,
+        "ask",
+        lambda q, provider="api": {"status": "interrupted", "thread_id": "t-eval"},
+    )
+    monkeypatch.setattr(
+        evaluation,
+        "resume_ask",
+        lambda tid, search_mode="hybrid", provider="api": {
+            "status": "completed",
+            "answer": "NovaCore is headquartered in Bengaluru, India.",
+            "source_used": "private_kb",
+            "kb_docs": [Document(page_content="Headquarters: Bengaluru, India")],
+        },
+    )
+    monkeypatch.setattr(
+        evaluation,
+        "_judge_rag_scores",
+        lambda *_args, **_kwargs: evaluation.JudgeScores(
+            faithfulness=0.95, context_precision=0.9, context_recall=1.0
+        ),
+    )
+    monkeypatch.setattr(evaluation, "_compute_answer_relevance", lambda *_args: 0.92)
+
+    eval_res = client.post("/api/evaluate", json={"search_mode": "both", "provider": "api"})
+    assert eval_res.status_code == 200
+    body = eval_res.json()
+    assert body["audit_summary"]["total_queries"] == 1
+    assert "hybrid" in body["eval_results"]["runs"]
+    assert "hybrid_rrf" in body["eval_results"]["runs"]
+    assert body["eval_results"]["runs"]["hybrid_rrf"]["avg_faithfulness"] == 0.95
+
+    # GET /api/metrics returns saved results
+    get_res = client.get("/api/metrics")
+    assert get_res.status_code == 200
+    assert get_res.json()["eval_results"] is not None

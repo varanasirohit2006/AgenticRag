@@ -15,7 +15,8 @@ from app.rag.workflow import (
     ask,
     resume_ask,
 )
-from app.services.audit import write_audit
+from app.services.audit import get_audit_summary, write_audit
+from app.services.evaluation import load_eval_dataset, load_eval_results, run_evaluation, save_eval_dataset
 from app.services.ingestion import SUPPORTED, ingest_pdf
 
 router = APIRouter(prefix="/api")
@@ -32,6 +33,17 @@ class ResumeRequest(BaseModel):
     thread_id: str = Field(min_length=1)
     search_mode: Literal["hybrid", "hybrid_rrf"] = "hybrid"
     provider: Literal["api", "local"] | None = None
+
+
+class EvalCaseItem(BaseModel):
+    question: str = Field(min_length=2, max_length=1000)
+    ground_truth: str = Field(min_length=2, max_length=2000)
+
+
+class EvaluateRequest(BaseModel):
+    search_mode: Literal["hybrid", "hybrid_rrf", "both"] = "both"
+    provider: Literal["api", "local"] = "api"
+    cases: list[EvalCaseItem] | None = None
 
 
 @router.get("/health")
@@ -144,3 +156,37 @@ async def ingest(
         "chunks": len(chunks),
         "ids_created": len(ids),
     }
+
+
+@router.get("/metrics")
+def metrics():
+    return {
+        "audit_summary": get_audit_summary(),
+        "eval_results": load_eval_results(),
+        "dataset": load_eval_dataset(),
+    }
+
+
+@router.post("/metrics/dataset")
+def update_eval_dataset(cases: list[EvalCaseItem]):
+    saved = save_eval_dataset([c.model_dump() for c in cases])
+    return {"dataset": saved}
+
+
+@router.post("/evaluate")
+def evaluate_rag(payload: EvaluateRequest):
+    try:
+        cases = [c.model_dump() for c in payload.cases] if payload.cases else None
+        eval_results = run_evaluation(
+            search_mode=payload.search_mode,
+            provider=payload.provider,
+            cases=cases,
+        )
+        return {
+            "audit_summary": get_audit_summary(),
+            "eval_results": eval_results,
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Evaluation failed: {exc}") from exc

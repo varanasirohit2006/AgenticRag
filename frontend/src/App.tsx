@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { resumeChat, sendChat } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
-import { Sidebar } from "./components/Sidebar";
+import { MetricsPage } from "./components/MetricsPage";
+import { ActivePage, Sidebar } from "./components/Sidebar";
 import { TracePanel } from "./components/TracePanel";
 import { UploadModal } from "./components/UploadModal";
 import {
@@ -18,6 +19,7 @@ const INITIAL_MESSAGE: ChatMessage = {
 };
 
 export default function App() {
+  const [activePage, setActivePage] = useState<ActivePage>("chat");
   const [provider, setProvider] = useState<ProviderMode>("api");
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [trace, setTrace] = useState<string[]>([]);
@@ -123,23 +125,30 @@ export default function App() {
   }
 
   return (
-    <div className="shell">
+    <div className={activePage === "metrics" ? "shell shell-wide" : "shell"}>
       <Sidebar
+        activePage={activePage}
         provider={lockedProvider || provider}
         isProviderLocked={Boolean(pendingInterrupt) || isLoading}
+        onChangePage={setActivePage}
         onChangeProvider={setProvider}
         onOpenUpload={() => setIsUploadOpen(true)}
       />
 
-      <ChatPanel
-        messages={messages}
-        isLoading={isLoading}
-        pendingInterrupt={pendingInterrupt}
-        onSendQuestion={handleSendQuestion}
-        onSelectSearchMode={handleSelectSearchMode}
-      />
-
-      <TracePanel trace={trace} sourceUsed={sourceUsed} />
+      {activePage === "chat" ? (
+        <>
+          <ChatPanel
+            messages={messages}
+            isLoading={isLoading}
+            pendingInterrupt={pendingInterrupt}
+            onSendQuestion={handleSendQuestion}
+            onSelectSearchMode={handleSelectSearchMode}
+          />
+          <TracePanel trace={trace} sourceUsed={sourceUsed} />
+        </>
+      ) : (
+        <MetricsPage provider={provider} />
+      )}
 
       <UploadModal
         isOpen={isUploadOpen}

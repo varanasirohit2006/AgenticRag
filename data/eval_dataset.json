@@ -1,0 +1,14 @@
+[
+  {
+    "question": "Where is NovaCore Technologies headquartered and when was it founded?",
+    "ground_truth": "NovaCore Technologies is headquartered in Bengaluru, India and was founded in 2019."
+  },
+  {
+    "question": "How many paid leave days do full-time employees receive per calendar year?",
+    "ground_truth": "Full-time employees receive 25 paid leave days per calendar year."
+  },
+  {
+    "question": "Which department is responsible for machine learning, LLM applications, and evaluation?",
+    "ground_truth": "The AI & Data department handles machine learning, LLM applications, analytics, data platforms, and evaluation."
+  }
+]

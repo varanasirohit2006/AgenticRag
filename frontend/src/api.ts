@@ -1,4 +1,11 @@
-import { ChatApiResponse, ProviderMode, SearchMode, UploadResponse } from "./types";
+import {
+  ChatApiResponse,
+  EvalCase,
+  MetricsApiResponse,
+  ProviderMode,
+  SearchMode,
+  UploadResponse,
+} from "./types";
 
 export async function sendChat(
   question: string,
@@ -57,6 +64,48 @@ export async function uploadPdf(
   const data = await response.json();
   if (!response.ok) {
     throw new Error(data.detail || "Upload failed");
+  }
+  return data;
+}
+
+export async function fetchMetrics(): Promise<MetricsApiResponse> {
+  const response = await fetch("/api/metrics");
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || "Failed to load metrics");
+  }
+  return data;
+}
+
+export async function runEvaluation(
+  searchMode: "hybrid" | "hybrid_rrf" | "both",
+  provider: ProviderMode
+): Promise<MetricsApiResponse> {
+  const response = await fetch("/api/evaluate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ search_mode: searchMode, provider }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || "Evaluation failed");
+  }
+  return data;
+}
+
+export async function saveEvalDataset(
+  cases: EvalCase[]
+): Promise<{ dataset: EvalCase[] }> {
+  const response = await fetch("/api/metrics/dataset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cases),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || "Failed to save test cases");
   }
   return data;
 }
