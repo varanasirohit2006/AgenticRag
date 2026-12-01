@@ -18,6 +18,7 @@ settings = get_settings()
 
 class JudgeScores(BaseModel):
     faithfulness: float = Field(ge=0.0, le=1.0)
+    hallucination_rate: float = Field(ge=0.0, le=1.0)
     context_precision: float = Field(ge=0.0, le=1.0)
     context_recall: float = Field(ge=0.0, le=1.0)
 
@@ -93,12 +94,18 @@ def _judge_rag_scores(
 ) -> JudgeScores:
     joined_contexts = "\n\n".join(f"[Chunk {i + 1}] {c[:1200]}" for i, c in enumerate(contexts))
     if not joined_contexts.strip():
-        return JudgeScores(faithfulness=0.0, context_precision=0.0, context_recall=0.0)
+        return JudgeScores(
+            faithfulness=0.0,
+            hallucination_rate=1.0 if answer.strip() else 0.0,
+            context_precision=0.0,
+            context_recall=0.0,
+        )
 
     prompt = f"""You are a strict RAG evaluator. Score the following from 0.0 to 1.0:
 1. faithfulness: Fraction of facts in Answer that are directly supported by Retrieved Contexts.
-2. context_precision: Fraction of Retrieved Contexts that are relevant to Question and Ground Truth.
-3. context_recall: Fraction of facts in Ground Truth present in Retrieved Contexts.
+2. hallucination_rate: Fraction of Answer containing fabricated claims, ungrounded numbers, or agreeing with a false premise unsupported by Retrieved Contexts (0.0 = no hallucination, 1.0 = completely hallucinated).
+3. context_precision: Fraction of Retrieved Contexts that are relevant to Question and Ground Truth.
+4. context_recall: Fraction of facts in Ground Truth present in Retrieved Contexts.
 
 Question: {question}
 Ground Truth: {ground_truth}
@@ -106,7 +113,7 @@ Answer: {answer}
 Retrieved Contexts:
 {joined_contexts}
 
-Return ONLY valid JSON: {{"faithfulness": 0.9, "context_precision": 0.85, "context_recall": 0.9}}"""
+Return ONLY valid JSON: {{"faithfulness": 0.9, "hallucination_rate": 0.1, "context_precision": 0.85, "context_recall": 0.9}}"""
 
     llm = get_llm(provider=provider, vision=False)
     for attempt in ("json_mode", "default", "raw"):
@@ -123,8 +130,10 @@ Return ONLY valid JSON: {{"faithfulness": 0.9, "context_precision": 0.85, "conte
             continue
 
     # Deterministic fallback if judge LLM fails
+    faith = _token_overlap(answer, joined_contexts)
     return JudgeScores(
-        faithfulness=_token_overlap(answer, joined_contexts),
+        faithfulness=faith,
+        hallucination_rate=_clamp(1.0 - faith),
         context_precision=_token_overlap(ground_truth, joined_contexts),
         context_recall=_token_overlap(ground_truth, joined_contexts),
     )
@@ -173,6 +182,7 @@ def _run_single_mode(cases: List[dict], search_mode: str, provider: str) -> dict
                 "source_used": source_used,
                 "latency_ms": latency_ms,
                 "faithfulness": _clamp(judge.faithfulness),
+                "hallucination_rate": _clamp(judge.hallucination_rate),
                 "answer_relevance": _clamp(answer_relevance),
                 "context_precision": _clamp(judge.context_precision),
                 "context_recall": _clamp(judge.context_recall),
@@ -184,6 +194,7 @@ def _run_single_mode(cases: List[dict], search_mode: str, provider: str) -> dict
         "search_mode": search_mode,
         "cases_count": len(rows),
         "avg_faithfulness": _clamp(sum(r["faithfulness"] for r in rows) / count),
+        "avg_hallucination_rate": _clamp(sum(r["hallucination_rate"] for r in rows) / count),
         "avg_answer_relevance": _clamp(sum(r["answer_relevance"] for r in rows) / count),
         "avg_context_precision": _clamp(sum(r["context_precision"] for r in rows) / count),
         "avg_context_recall": _clamp(sum(r["context_recall"] for r in rows) / count),

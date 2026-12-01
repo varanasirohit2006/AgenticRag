@@ -523,6 +523,18 @@ body {
   gap: 14px;
 }
 
+.metrics-grid-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.danger-text {
+  color: #ff8e9e !important;
+}
+
+.progress-danger {
+  background: #e5536b !important;
+}
+
 .metric-card,
 .metrics-panel {
   background: #121923;

@@ -161,7 +161,7 @@ def _grade_kb_docs(provider: str, question: str, docs) -> str:
 Question: {question}
 Private KB evidence:
 {context}
-Return good ONLY if the evidence directly answers the question with specific facts.
+Return good if the evidence directly answers the question OR directly refutes/corrects a false premise in the question (for example, if the question assumes 0% overhead while the KB reports 20% overhead, or asks about experiments the KB states were not run).
 Otherwise return weak. JSON: {{"grade":"good"}} or {{"grade":"weak"}}.""",
         EvidenceGrade(grade="weak"),  # Fail closed to weak on grader error
     )
@@ -337,7 +337,7 @@ def grade_web(state: AgentState):
         f"""Question: {state['question']}
 Web evidence:
 {state['web_results']}
-Return good if the evidence is sufficient and directly relevant; otherwise weak.
+Return good ONLY if the web evidence explicitly discusses the exact topic or entity asked (not just generic keywords) and directly supports an answer; otherwise weak.
 Return valid JSON like {{"grade":"good"}}.""",
         EvidenceGrade(grade="weak"),  # Fail closed to weak on grader error
     )
@@ -396,7 +396,10 @@ CONTENT TO ANALYZE:
         prompt_text += "\n"
 
     prompt_text += """
-Please provide a clear, comprehensive answer using the text, OCR text, tables, and images above. Mention that the answer is based on the private knowledge base. If the documents don't contain sufficient information to answer the question, say "I don't have enough information to answer that question based on the provided documents."
+Please provide a clear, comprehensive answer using ONLY the text, OCR text, tables, and images above.
+- If the question contains a false premise or asks about results/work that the documents say was NOT performed, explicitly correct the premise using the documents.
+- Do not invent numbers, mechanisms, or claims not present in the documents. Mention that the answer is based on the private knowledge base.
+- If the documents don't contain sufficient information, say "I don't have enough information to answer that question based on the provided documents."
 
 ANSWER:"""
 
@@ -457,7 +460,10 @@ def generate_from_web(state: AgentState):
     provider = state.get("provider", "api")
     answer = llm(provider).invoke(
         f"""You are OmniDoc, a multimodal knowledge assistant. The private knowledge base was insufficient.
-Answer ONLY from the web evidence below. Clearly mention that this answer comes from external web search.
+Answer ONLY from the web evidence below.
+- Clearly mention that this answer comes from external web search.
+- Do NOT attribute findings from generic web pages to a specific named system/protocol unless the web evidence explicitly mentions that exact system/protocol.
+- If a premise in the question is unconfirmed or contradicted by the evidence, say so clearly instead of guessing.
 Question: {state['question']}
 
 Web evidence:

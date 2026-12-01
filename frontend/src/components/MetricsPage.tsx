@@ -124,38 +124,50 @@ export function MetricsPage({ provider }: MetricsPageProps) {
       <section className="metrics-scroll">
         {error && <div className="metrics-error">{error}</div>}
 
-        {/* 1. Core 4 RAG Evaluation Cards */}
-        <div className="metrics-grid">
+        {/* 1. Core 5 RAG Evaluation Cards */}
+        <div className="metrics-grid metrics-grid-5">
           {[
             {
               label: "Faithfulness",
               value: primaryRun?.avg_faithfulness ?? 0,
               desc: "Answer facts grounded in retrieved context",
+              isDanger: false,
+            },
+            {
+              label: "Hallucination Rate",
+              value: primaryRun?.avg_hallucination_rate ?? 0,
+              desc: "Ungrounded claims or false premises (lower is better)",
+              isDanger: true,
             },
             {
               label: "Answer Relevance",
               value: primaryRun?.avg_answer_relevance ?? 0,
               desc: "Semantic alignment between question & answer",
+              isDanger: false,
             },
             {
               label: "Context Precision",
               value: primaryRun?.avg_context_precision ?? 0,
               desc: "Relevance of top retrieved chunks",
+              isDanger: false,
             },
             {
               label: "Context Recall",
               value: primaryRun?.avg_context_recall ?? 0,
               desc: "Coverage of ground-truth facts in chunks",
+              isDanger: false,
             },
           ].map((metric) => (
             <div key={metric.label} className="metric-card">
               <div className="metric-head">
                 <span>{metric.label}</span>
-                <strong>{primaryRun ? pct(metric.value) : "—"}</strong>
+                <strong className={metric.isDanger ? "danger-text" : ""}>
+                  {primaryRun ? pct(metric.value) : "—"}
+                </strong>
               </div>
               <div className="progress-track">
                 <div
-                  className="progress-fill"
+                  className={metric.isDanger ? "progress-fill progress-danger" : "progress-fill"}
                   style={{ width: primaryRun ? pct(metric.value) : "0%" }}
                 />
               </div>
@@ -178,6 +190,7 @@ export function MetricsPage({ provider }: MetricsPageProps) {
                 <tr>
                   <th>Search Mode</th>
                   <th>Faithfulness</th>
+                  <th>Hallucination</th>
                   <th>Answer Relevance</th>
                   <th>Context Precision</th>
                   <th>Context Recall</th>
@@ -195,6 +208,7 @@ export function MetricsPage({ provider }: MetricsPageProps) {
                       </strong>
                     </td>
                     <td>{pct(run.avg_faithfulness)}</td>
+                    <td className="danger-text">{pct(run.avg_hallucination_rate ?? 0)}</td>
                     <td>{pct(run.avg_answer_relevance)}</td>
                     <td>{pct(run.avg_context_precision)}</td>
                     <td>{pct(run.avg_context_recall)}</td>
@@ -239,6 +253,7 @@ export function MetricsPage({ provider }: MetricsPageProps) {
                   <th>Question</th>
                   <th>Source</th>
                   <th>Faithfulness</th>
+                  <th>Hallucination</th>
                   <th>Relevance</th>
                   <th>Precision</th>
                   <th>Recall</th>
@@ -251,6 +266,7 @@ export function MetricsPage({ provider }: MetricsPageProps) {
                     <td>{row.question}</td>
                     <td>{row.source_used}</td>
                     <td>{pct(row.faithfulness)}</td>
+                    <td className="danger-text">{pct(row.hallucination_rate ?? 0)}</td>
                     <td>{pct(row.answer_relevance)}</td>
                     <td>{pct(row.context_precision)}</td>
                     <td>{pct(row.context_recall)}</td>

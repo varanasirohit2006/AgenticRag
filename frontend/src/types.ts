@@ -59,6 +59,7 @@ export interface EvalQuestionResult {
   source_used: string;
   latency_ms: number;
   faithfulness: number;
+  hallucination_rate: number;
   answer_relevance: number;
   context_precision: number;
   context_recall: number;
@@ -68,6 +69,7 @@ export interface EvalModeSummary {
   search_mode: string;
   cases_count: number;
   avg_faithfulness: number;
+  avg_hallucination_rate: number;
   avg_answer_relevance: number;
   avg_context_precision: number;
   avg_context_recall: number;

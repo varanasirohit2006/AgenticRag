@@ -18,5 +18,9 @@
   {
     "question": "What are the main limitations and bandwidth overhead of Uno mentioned in Section 4.7?",
     "ground_truth": "Erasure coding introduces about 20% bandwidth overhead, phantom queues add some latency, evaluation was mostly based on htsim simulation, and MPRDMA+BBR can slightly outperform Uno with a small RTT gap."
+  },
+  {
+    "question": "How does UnoRC achieve zero bandwidth overhead while using MDS erasure coding?",
+    "ground_truth": "UnoRC does not achieve zero bandwidth overhead; Section 4.7 states that erasure coding introduces about 20% bandwidth overhead."
   }
 ]

@@ -392,7 +392,10 @@ def test_metrics_and_evaluation_endpoints(monkeypatch, tmp_path):
         evaluation,
         "_judge_rag_scores",
         lambda *_args, **_kwargs: evaluation.JudgeScores(
-            faithfulness=0.95, context_precision=0.9, context_recall=1.0
+            faithfulness=0.95,
+            hallucination_rate=0.05,
+            context_precision=0.9,
+            context_recall=1.0,
         ),
     )
     monkeypatch.setattr(evaluation, "_compute_answer_relevance", lambda *_args: 0.92)
@@ -404,6 +407,7 @@ def test_metrics_and_evaluation_endpoints(monkeypatch, tmp_path):
     assert "hybrid" in body["eval_results"]["runs"]
     assert "hybrid_rrf" in body["eval_results"]["runs"]
     assert body["eval_results"]["runs"]["hybrid_rrf"]["avg_faithfulness"] == 0.95
+    assert body["eval_results"]["runs"]["hybrid_rrf"]["avg_hallucination_rate"] == 0.05
 
     # GET /api/metrics returns saved results
     get_res = client.get("/api/metrics")
