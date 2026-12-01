@@ -21,7 +21,7 @@ class QueryVariations(BaseModel):
 class AgentState(TypedDict):
     question: str
     current_query: str
-    provider: Literal["api", "local"]
+    provider: Literal["api", "openrouter", "local"]
     search_mode: Literal["hybrid", "hybrid_rrf", ""]
     query_variations: List[str]
     fast_kb_docs: List[Document]

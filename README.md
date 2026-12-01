@@ -43,7 +43,7 @@ Question + Model Mode (Groq API / Local Ollama qwen3-vl:2b-instruct)
 | Layer | Technology | Purpose |
 |---|---|---|
 | Agent Workflow | LangGraph (`MemorySaver` + `interrupt`) | Routing, KB probe, human search-mode choice, web fallback |
-| Cloud LLM | Groq (`openai/gpt-oss-20b`) | Fast API routing, grading, query variations, and generation |
+| Cloud LLM | Groq (`openai/gpt-oss-20b`) / OpenRouter (`openrouter/free`) | Fast API & free-model routing, grading, and generation |
 | Local LLM | Ollama (`qwen3-vl:2b-instruct`) | Local text + multimodal vision reasoning |
 | PDF Parsing & OCR | `unstructured` + Poppler + Tesseract OCR | PDF-only chunking by title, HTML tables, and photo OCR |
 | Embeddings | HuggingFace `all-MiniLM-L6-v2` | Local 384-dimensional embeddings |
@@ -105,6 +105,8 @@ Copy `.env.example` to `.env` and fill in your API keys:
 ```env
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=openai/gpt-oss-20b
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+OPENROUTER_MODEL=openrouter/free
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen3-vl:2b-instruct
 TAVILY_API_KEY=your_tavily_api_key_here

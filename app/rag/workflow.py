@@ -562,9 +562,17 @@ def _prune_expired_threads(now: float) -> None:
         _THREADS.pop(tid, None)
 
 
+def _normalize_provider(provider: str | None) -> Literal["api", "openrouter", "local"]:
+    if provider == "local":
+        return "local"
+    if provider == "openrouter":
+        return "openrouter"
+    return "api"
+
+
 def ask(question: str, provider: str = "api", thread_id: str | None = None) -> dict:
     tid = thread_id or str(uuid.uuid4())
-    locked_provider: Literal["api", "local"] = "local" if provider == "local" else "api"
+    locked_provider = _normalize_provider(provider)
     config = {"configurable": {"thread_id": tid}}
     initial: AgentState = {
         "question": question,
