@@ -1,14 +1,22 @@
 [
   {
-    "question": "Where is NovaCore Technologies headquartered and when was it founded?",
-    "ground_truth": "NovaCore Technologies is headquartered in Bengaluru, India and was founded in 2019."
+    "question": "What is the round-trip time (RTT) difference between inter-DC and intra-DC traffic reported in the case study?",
+    "ground_truth": "A 10 ms inter-DC round trip equals 1,000 intra-DC round trips of 10 microseconds."
   },
   {
-    "question": "How many paid leave days do full-time employees receive per calendar year?",
-    "ground_truth": "Full-time employees receive 25 paid leave days per calendar year."
+    "question": "What happens during an ECMP hash collision as described in Figure 3?",
+    "ground_truth": "Two elephant flows hash to the same spine switch (Spine 2) and create a hotspot, while links on Spine 1 and Spine 3 stay idle."
   },
   {
-    "question": "Which department is responsible for machine learning, LLM applications, and evaluation?",
-    "ground_truth": "The AI & Data department handles machine learning, LLM applications, analytics, data platforms, and evaluation."
+    "question": "How is Bandwidth-Delay Product (BDP) calculated, and what BDP does 400 Gbps with 10 ms RTT produce?",
+    "ground_truth": "BDP is calculated as Link bandwidth multiplied by RTT, and 400 Gbps with 10 ms RTT gives about 500 MB."
+  },
+  {
+    "question": "What mechanisms does the Uno protocol combine for unified intra- and inter-datacenter communication?",
+    "ground_truth": "Uno combines ECN, AIMD, Quick Adapt, phantom queues, adaptive sub-flow routing/load balancing, and erasure coding."
+  },
+  {
+    "question": "What are the main limitations and bandwidth overhead of Uno mentioned in Section 4.7?",
+    "ground_truth": "Erasure coding introduces about 20% bandwidth overhead, phantom queues add some latency, evaluation was mostly based on htsim simulation, and MPRDMA+BBR can slightly outperform Uno with a small RTT gap."
   }
 ]
