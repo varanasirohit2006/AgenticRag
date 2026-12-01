@@ -142,9 +142,36 @@ docker run -p 8080:8080 --env-file .env omnidoc-agentic-rag
 
 ---
 
+## Evaluation & Benchmark Results
+
+Evaluated on **6 high-difficulty stress-test questions** from a 14-page networking research case study (`23CSE302_Case_Study_Report_Final.pdf`) covering multi-hop cross-page synthesis, dense comparison tables, diagram reasoning, and false-premise hallucination traps — running locally on CPU with **Ollama (`qwen3-vl:2b-instruct`)** and **HuggingFace `all-MiniLM-L6-v2`**.
+
+### Summary Scores (`Hybrid + RRF Reranking`)
+- **Faithfulness**: `90%`
+- **Hallucination Rate**: `10%` *(lower is better)*
+- **Answer Relevance**: `84%` *(improved from `83%` on baseline Hybrid Search)*
+- **Context Precision**: `85%`
+- **Context Recall**: `90%`
+
+### Search Mode Comparison (`Local Ollama`)
+
+| Search Mode | Faithfulness | Hallucination Rate | Answer Relevance | Context Precision | Context Recall | Avg Latency (CPU) |
+|---|---|---|---|---|---|---|
+| **Hybrid Search (Fast)** | 90% | 10% | 83% | 85% | 90% | 113,600 ms |
+| **Hybrid + RRF Reranking** | 90% | 10% | **84%** | 85% | 90% | 65,737 ms |
+
+### Agentic Routing Highlights (from SQLite Audit Log)
+- **Total Audited Queries**: `8` (`Private KB`: `4`, `Web Search`: `2`, `Direct Chat`: `2`)
+- **Adaptive Fallback**: Out-of-scope or unsupported hardware benchmark questions automatically triggered Tavily web fallback instead of fabricating answers from unrelated PDF chunks.
+
+---
+
 ## API Endpoints
 
-- `GET /api/health` — Service health and active Groq/Ollama models
+- `GET /api/health` — Service health and active Groq / OpenRouter / Ollama models
 - `POST /api/chat` — Runs routing + KB probe; returns either a completed answer or an `interrupted` search-mode prompt with `thread_id`
 - `POST /api/chat/resume` — Resumes an interrupted turn with `hybrid` or `hybrid_rrf`
 - `POST /api/ingest` — Admin-protected (`X-Admin-Key`) `.pdf` upload with Tesseract OCR + Pinecone/BM25 indexing
+- `GET /api/metrics` — Live SQLite routing summary, evaluation dataset, and saved RAG metrics
+- `POST /api/metrics/dataset` — Save custom Q&A evaluation cases
+- `POST /api/evaluate` — Run evaluation across `hybrid`, `hybrid_rrf`, or `both`
