@@ -155,8 +155,8 @@ Evaluated on **6 high-difficulty stress-test questions** from a 14-page networki
 
 | Search Mode | Faithfulness | Hallucination Rate | Answer Relevance | Context Precision | Context Recall | Avg Latency (CPU) |
 |---|---|---|---|---|---|---|
-| **Hybrid Search (Fast)** | 90% | 10% | 83% | 85% | 90% | 113,600 ms |
-| **Hybrid + RRF Reranking** | 90% | 10% | **84%** | 85% | 90% | 65,737 ms |
+| **Hybrid Search (Fast)** | 90% | 10% | 83% | 85% | 90% | 94,042 ms (~94.0 s) |
+| **Hybrid + RRF Reranking** | 90% | 10% | **84%** | 85% | 90% | 154,599 ms (~154.6 s) |
 
 ### Agentic Routing Highlights (from SQLite Audit Log)
 - **Total Audited Queries**: `8` (`Private KB`: `4`, `Web Search`: `2`, `Direct Chat`: `2`)
